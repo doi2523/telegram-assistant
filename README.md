@@ -1,19 +1,23 @@
-# ask-bot
+# Telegram Assistant (Go)
 
-Bot Telegram hỏi đáp AI bằng cách tag `@bot` ở bất kỳ vị trí nào trong câu hoặc reply tin nhắn rồi tag `@bot`.
+Bot Telegram AI viết bằng Go, hỗ trợ Gemini & OpenAI, giữ nguyên toàn bộ tính năng cũ và bổ sung nhận/gửi ảnh, video, âm thanh, tài liệu.
 
 ## Tính năng
-- Tag bot linh hoạt: `@bot câu hỏi`, `nội dung @bot giải thích`, hoặc `câu hỏi @bot`.
-- Reply tin nhắn (text hoặc ảnh) rồi tag `@bot` (hoặc chỉ tag `@bot` không cần gõ thêm) để bot đọc nội dung tin nhắn được reply và trả lời.
-- Reply trực tiếp tin nhắn của bot để hỏi tiếp mà không cần tag lại.
-- Hỗ trợ cả **Google Gemini** (`@google/genai`) và **OpenAI / OpenAI-compatible** (cấu hình qua `.env`).
 
-## Cài đặt & chạy
-```bash
-npm install
-cp .env.example .env
-# Điền TELEGRAM_BOT_TOKEN và GEMINI_API_KEY (hoặc OPENAI_API_KEY) vào .env
-npm start
+- **Nhắc tên & Reply**: Tag `@bot`, reply tin nhắn của bot hoặc reply tin nhắn bất kỳ (chữ, ảnh, video, âm thanh, voice, tài liệu) rồi tag `@bot`.
+- **Streaming & Định dạng**: Cập nhật câu trả lời theo thời gian thực, tự động chuyển Markdown sang Telegram HTML và tách tin nhắn dài.
+- **Phong cách (`/style`)**: `default`, `chill`, `pro`, `teacher`, `savage`, `custom <prompt>`, `reset`.
+- **Tạo & gửi media**:
+  - `/img <mô tả>` (hoặc `/image`): Tạo và gửi ảnh bằng AI.
+  - `/tts <nội dung>` (hoặc `/voice`): Chuyển văn bản thành giọng nói và gửi file âm thanh.
+  - `/video <mô tả>`: Tạo và gửi video ngắn (Gemini Veo).
+  - `/file <tên_file> <yêu cầu>`: Tạo nội dung và gửi thành file tải về.
+  - `/send <photo|video|audio|voice|doc> <url> [caption]`: Gửi media trực tiếp từ URL.
+- **Tiện ích**: `/ask`, `/id`, `/help`, `/start`, `ALLOWED_CHAT_IDS`.
+
+## Chạy cục bộ & Kiểm tra
+
+```sh
+go test -race -v ./...
+go run ./cmd/bot
 ```
-
-> Lưu ý: Nếu dùng bot trong Group Telegram, hãy tắt **Group Privacy** trong `@BotFather` (`/mybots` → Bot Settings → Group Privacy → Turn off) hoặc cấp quyền Admin cho bot để bot đọc được tin nhắn tag.

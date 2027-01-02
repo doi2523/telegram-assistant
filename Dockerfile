@@ -1,12 +1,25 @@
-FROM node:24-alpine
+FROM golang:1.26-alpine AS builder
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm ci --omit=dev
+ENV GOTOOLCHAIN=auto
 
-COPY src ./src
+RUN apk add --no-cache ca-certificates git
 
-ENV NODE_ENV=production
+COPY go.mod go.sum* ./
+RUN go mod download
 
-CMD ["npm", "start"]
+COPY cmd/ ./cmd/
+COPY internal/ ./internal/
+
+RUN CGO_ENABLED=0 GOMAXPROCS=2 GOOS=linux go build -p 2 -trimpath -ldflags="-w -s" -o telegram-assistant ./cmd/bot
+
+FROM alpine:latest
+
+RUN apk add --no-cache ca-certificates tzdata
+
+WORKDIR /app
+
+COPY --from=builder /app/telegram-assistant /app/telegram-assistant
+
+CMD ["/app/telegram-assistant"]
